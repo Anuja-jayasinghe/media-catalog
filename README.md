@@ -36,6 +36,15 @@ cd frontend
 NEXT_PUBLIC_BASE_PATH=/media-catalog npm run build   # output in frontend/out
 ```
 
+## Screenshots (archive edition, fictional data)
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/01-home.jpg) | ![Games](docs/screenshots/02-games.jpg) |
+| ![Library](docs/screenshots/03-library.jpg) | ![TV progress](docs/screenshots/04-tv-progress.jpg) |
+
+All titles and artwork are invented and generated for this demo. The original application's routes and API are recorded in [docs/original-application.md](docs/original-application.md).
+
 ## What the original application did
 
 - Browse and search Movies, TV series and Games, with trailers and external links.
