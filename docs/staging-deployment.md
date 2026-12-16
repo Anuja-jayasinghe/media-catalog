@@ -1,6 +1,6 @@
 # Staging deployment (historical)
 
-> **Historical record.** The hosted deployment described here is being retired (see the README for current status). This page keeps the shape of the setup without account, project or resource identifiers. MTGL never had a production release; this was its only hosted environment.
+> **Historical record.** The hosted deployment described here was shut down in December 2026. This page keeps the shape of the setup without account, project or resource identifiers. MTGL never had a production release; this was its only hosted environment.
 
 ## Shape
 

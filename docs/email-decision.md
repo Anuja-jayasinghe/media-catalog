@@ -1,6 +1,6 @@
 # Email delivery decision
 
-> Historical decision record. The deployment this document planned was only ever a staging environment and is being retired (see the README for current status).
+> Historical decision record. The deployment this document planned was only ever a staging environment and was retired in December 2026.
 
 Decision date: 2026-10-13
 Status: selected for the first release; the project owner can use a subdomain of an existing domain, but Resend and DNS have not been configured yet

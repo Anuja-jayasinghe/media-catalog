@@ -6,7 +6,7 @@ MTGL was a personal catalog for movies, TV series and games: discovery, a privat
 
 ## Two preserved versions
 
-MTGL never had a production release. It ran only as a **staging deployment**, which has been shut down or is being shut down (see the status note below). Nothing here is, or should be described as, a stable product release.
+MTGL never had a production release. It ran only as a **staging deployment**, which has been shut down (see the status note below). Nothing here is, or should be described as, a stable product release.
 
 | Version | What it is |
 |---|---|
@@ -49,7 +49,7 @@ The `backend/` source, tests and docs remain in this repository as a record of h
 
 ## Status
 
-Retired and not maintained. The hosted staging deployment is not part of this repository's future and any link to it has been removed. This repository will be archived (read-only) once the final preservation steps are complete.
+Retired and not maintained. The hosted staging deployment was shut down in December 2026 and every link to it has been removed. The static demo above has no server and is unaffected. This repository will be archived (read-only) as the final preservation step.
 
 ## Attribution, license and data
 
