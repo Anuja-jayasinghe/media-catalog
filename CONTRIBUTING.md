@@ -1,6 +1,6 @@
 # Contributing to MTGL
 
-Thanks for helping improve MTGL. The live app is at [mtgl.anujajay.com](https://mtgl.anujajay.com); this repository contains the source, service setup notes, and the planned product scope.
+MTGL is a retired project and no longer accepts contributions. The source and history remain public for reference, and the repository will be archived. Fixes to the archive edition or its documentation may be proposed through an issue first. The notes below describe how the project was developed.
 
 ## Before opening a pull request
 

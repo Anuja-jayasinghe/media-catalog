@@ -1,97 +1,69 @@
-# MTGL
+# MTGL — Media Catalog (retired)
 
-**A personal catalog for movies, TV series, and games.** Discover titles, keep a private library, and look back on what you watched or played.
+MTGL was a personal catalog for movies, TV series and games: discovery, a private library, and a look back at what you watched or played. It is a **discontinued project**. Its catalog-first approach was less suitable for everyday personal logging, so a different tool replaces it. The original source and full history are preserved here.
 
-[Open the live site](https://mtgl.anujajay.com) · [Report a repository issue](https://github.com/Anuja-jayasinghe/media-catalog/issues/new) · [Contributing](CONTRIBUTING.md)
+[Try the static demo](https://anuja-jayasinghe.github.io/media-catalog/) · [Releases](https://github.com/Anuja-jayasinghe/media-catalog/releases) · [Source and history](https://github.com/Anuja-jayasinghe/media-catalog/commits/main)
 
-MTGL is an open-source project. The public catalog is shared; each signed-in user's statuses, ratings, reviews, notes, lists, and import history are private.
+## Two preserved versions
 
-## What works today
+MTGL never had a production release. It ran only as a **staging deployment**, which has been shut down or is being shut down (see the status note below). Nothing here is, or should be described as, a stable product release.
 
-- Browse Movies, TV series, and Games in separate discovery areas, with paginated results and search.
-- Open available trailers or follow a title's external information link.
-- Keep a personal library with statuses, ratings, reviews, notes, custom lists, and edit history.
-- Track TV progress by season/episode or by a watched-through date; episodes released later remain unwatched.
-- Import an MTGL JSON backup, review changes, and revert the full import or individual changes.
-- Export a full JSON backup or a portable CSV file.
-- Share a read-only library link with an expiry, and revoke it at any time.
-- Delete an account and its personal library.
-- Report missing titles; the service checks the catalog and metadata providers before recording an unresolved report.
+| Version | What it is |
+|---|---|
+| [`v0.1.0-staging`](https://github.com/Anuja-jayasinghe/media-catalog/releases/tag/v0.1.0-staging) (pre-release) | The final functional implementation, exactly as it ran on staging: Next.js frontend, FastAPI backend, PostgreSQL, sign-in provider, TMDB and IGDB metadata. Running it needs your own provider accounts. Its own README has the full setup. |
+| [`v0.2.0-archive`](https://github.com/Anuja-jayasinghe/media-catalog/releases/tag/v0.2.0-archive) | The archive edition on `main`: a static demonstration with **fictional sample data** and no server. This is what the demo link above shows. |
 
-External imports from services such as IMDb, Letterboxd, Trakt, Steam, Backloggd, HowLongToBeat, and Plex are **not implemented yet**. The requirements and source feasibility work are tracked in [product requirements](docs/product-requirements.md).
+## The archive edition (this branch)
 
-## Catalog sources
+- Browse fictional Movies, TV series and Games, search them, and open a title.
+- "Sign in (demo)" starts a local session. The demo library, ratings, notes and TV season progress are saved **only in your browser** (localStorage) and can be cleared.
+- Not available in the demo, by design: share links, export, import, missing-title reports, trailers and real provider data.
+- No request leaves your browser: there is no backend, no sign-in provider and no analytics.
+- All titles, descriptions and artwork are invented or generated for this demo. Any resemblance to a real work is coincidental.
 
-| Media | Primary source | Fallback |
-| --- | --- | --- |
-| Movies and TV | [TMDB](https://developer.themoviedb.org/docs/finding-data) | [TVmaze](https://www.tvmaze.com/api) for TV |
-| Games | [IGDB](https://api-docs.igdb.com/) | [RAWG](https://rawg.io/apidocs), when configured |
-
-Provider terms, attribution, caching rules, and rate limits apply. Each deployment needs its own provider credentials. Never commit API keys or send them to the browser.
-
-Catalog release data refreshes every two weeks and can be refreshed during a missing-title report. The scheduled GitHub Action requires its configured repository secrets and backend job token. See the [freshness guide](docs/catalog-freshness.md) and [source validation plan](docs/source-validation-plan.md) for current coverage and known limits.
-
-## Technology
-
-- **Web:** Next.js 16, React 19, Clerk
-- **API:** Python 3.11+, FastAPI, SQLAlchemy
-- **Database:** SQLite locally; PostgreSQL in the hosted deployment
-- **Hosting:** Vercel for the web app and API
-
-Architecture and service decisions are documented in [docs](docs/architecture.md), [authentication](docs/authentication-decision.md), [hosting](docs/hosting-decision.md), and [email](docs/email-decision.md).
-
-## Run locally
-
-### Requirements
-
-- Python 3.11 or newer and [uv](https://docs.astral.sh/uv/)
-- Node.js and npm
-- API credentials for TMDB and IGDB/Twitch to search live provider data
-- Clerk keys to test sign-in and personal-library features; public browsing can run without Clerk
-
-Copy `.env.example` to `.env` and add provider credentials. Copy `frontend/.env.example` to `frontend/.env.local` for Clerk. If running the backend with Clerk, copy `backend/.env.example` to `backend/.env` and set the API's Clerk configuration and allowed frontend origin. Keep all secrets in ignored local environment files.
-
-Start the API:
-
-```sh
-cd backend
-uv sync --extra test
-uv run python -m catalog.database
-uv run uvicorn app:app --host 127.0.0.1 --port 8000
-```
-
-In another terminal, start the web app:
+Run it locally:
 
 ```sh
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run dev        # http://localhost:3000
 ```
 
-Visit [http://localhost:3000](http://localhost:3000). The API listens on port 8000. SQLite is the local default; use `DATABASE_URL_UNPOOLED` for direct PostgreSQL schema setup. `GET /health` checks the process and `GET /health/ready` checks the database.
-
-### Checks
-
-```sh
-cd backend
-uv run pytest
-```
+Build the static export exactly as GitHub Pages does:
 
 ```sh
 cd frontend
-npm run typecheck
-npm run build
+NEXT_PUBLIC_BASE_PATH=/media-catalog npm run build   # output in frontend/out
 ```
 
-CI runs backend tests and the frontend typecheck/build on pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
+## What the original application did
 
-## Missing-title reports and scheduled jobs
+- Browse and search Movies, TV series and Games, with trailers and external links.
+- A private library with statuses, ratings, notes, custom lists and edit history.
+- TV progress by season and episode, without auto-marking later releases.
+- Import an MTGL JSON backup with reversible changes; export a JSON backup or portable CSV.
+- Expiring read-only share links and account deletion.
+- Missing-title reports with a provider re-check.
+
+The `backend/` source, tests and docs remain in this repository as a record of how it worked. The archive edition does not use them. Architecture and service decisions are in [docs](docs/architecture.md); the deployment, authentication, hosting and email documents are historical records.
+
+## Status
+
+Retired and not maintained. The hosted staging deployment is not part of this repository's future and any link to it has been removed. This repository will be archived (read-only) once the final preservation steps are complete.
+
+## Attribution, license and data
+
+Repository code is MIT licensed. The original application used data and artwork from [TMDB](https://www.themoviedb.org/), [IGDB](https://www.igdb.com/), [TVmaze](https://www.tvmaze.com/) and [RAWG](https://rawg.io/). This product uses the TMDB API but is not endorsed or certified by TMDB. The archive edition ships none of that data.
+
+## Historical notes
+
+### Missing-title reports and scheduled jobs
 
 `POST /api/missing-titles` accepts a title, media type, and optional reporter email. The API checks the local catalog, refreshes current releases, searches configured providers, and only then records an unresolved report. Email addresses are not included in public GitHub issues.
 
 Issue creation and email notifications require backend configuration for GitHub and Resend. Reporter notifications are sent once a title is publicly available. Catalog refresh and missing-title reconciliation workflows also require GitHub Actions secrets; without them, the related automation will not run. See [staging deployment](docs/staging-deployment.md) and the workflow files under `.github/workflows/` for configuration.
 
-## Source research tools
+### Source research tools
 
 The repository includes scripts for testing provider connectivity, search coverage, freshness, and bounded API load. Copy `.env.example` to `.env`, then run:
 
@@ -107,6 +79,3 @@ Soak tests are intentionally limited to two requests per second and one hour. Fo
 
 The local API explorer can be started with `python3 scripts/web_ui.py`; it listens only on `127.0.0.1:8765` and displays parsed results and JSON requests/responses.
 
-## License and data
-
-Repository code is MIT licensed. Provider data, artwork, and API responses remain subject to their respective providers' terms and are not covered by this repository's license. See [LICENSE](LICENSE).

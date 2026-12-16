@@ -1,5 +1,7 @@
 # Hosted deployment decision
 
+> Historical decision record. The deployment this document planned was only ever a staging environment and is being retired (see the README for current status).
+
 Decision date: 2026-10-13
 Status: staging deployment created; public release remains pending
 
