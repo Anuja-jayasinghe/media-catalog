@@ -1,31 +1,41 @@
-# Staging deployment
+# Staging deployment (historical)
 
-The first staging deployment uses two Vercel projects in the `anuja-jayasinghes-projects` scope:
+> **Historical record.** The hosted deployment described here is being retired (see the README for current status). This page keeps the shape of the setup without account, project or resource identifiers. MTGL never had a production release; this was its only hosted environment.
 
-| Service | Project | URL |
-| --- | --- | --- |
-| Web | `media-catalog-staging-web` | https://mtgl.anujajay.com (also https://media-catalog-staging-web.vercel.app) |
-| API | `media-catalog-staging-api` | https://media-catalog-staging-api.vercel.app |
+## Shape
 
-Both projects were linked and deployed from their respective `frontend/` and `backend/` directories with the Vercel CLI. The web project uses the Next.js preset; the API project uses the FastAPI preset. The API's `/health/ready` endpoint verifies its Neon connection. Staging uses Clerk development keys and is for testing only. Public sign-in needs a Clerk production instance before a public release.
+The staging environment was two serverless projects on one hosting account, each deployed from its own directory with the host's command-line tool (no Git-based automatic deployment):
 
-The API project has its pooled `DATABASE_URL`, Clerk secret, TMDB token, and Twitch credentials in Vercel environment variables. It sets `FRONTEND_ORIGINS` and `CLERK_AUTHORIZED_PARTIES` to both web origins, `AUTO_CREATE_SCHEMA=0`, and `PUBLIC_CATALOG_URL` to `https://mtgl.anujajay.com`. The web project has its Clerk keys and `NEXT_PUBLIC_API_BASE_URL` pointing to the staging API. Secret values are not stored in this repository.
+| Service | Role |
+|---|---|
+| Web | The Next.js frontend, served on a custom subdomain of an existing domain |
+| API | The FastAPI backend on serverless functions. `/health/ready` verified its database connection |
 
-Cloudflare hosts DNS for `anujajay.com`. Its DNS-only `mtgl` CNAME points to the target Vercel supplied during domain verification. Vercel manages HTTPS for the subdomain; keep the CNAME target from Vercel's domain configuration if it ever changes. The custom domain currently serves the staging deployment, which still uses Clerk development keys.
+The database was a managed PostgreSQL project on a free plan. Sign-in used a managed authentication provider with a production instance and its own custom domain.
 
-Run the schema setup from `backend/` with the direct Neon URL before deploying API changes that add tables or columns:
+## Configuration (names only)
+
+Values were set in each project's environment settings and are never stored in this repository.
+
+- **API:** the pooled database URL, the authentication provider's secret key, the TMDB read token, the Twitch client ID and secret for IGDB, `FRONTEND_ORIGINS`, `CLERK_AUTHORIZED_PARTIES`, `PUBLIC_CATALOG_URL`, `GITHUB_REPOSITORY`, and `AUTO_CREATE_SCHEMA=0`.
+- **Web:** the API base URL, the authentication provider's publishable key and secret key.
+
+## DNS
+
+The custom subdomain pointed at the host with a DNS-only CNAME (not proxied). The authentication provider's production instance required its own CNAME records on the same subdomain (frontend API, accounts portal, email, and two DKIM records), plus a host verification TXT record.
+
+## Schema and deployment
+
+Run the schema setup from `backend/` with the direct (unpooled) database URL before deploying changes that add tables or columns:
 
 ```sh
 uv run python -m catalog.database
 ```
 
-Deploy each service after its environment is configured:
+Then deploy each service from its directory with the host's CLI. Verify `/health/ready`, a fresh provider search, and the browse and search views after each deployment.
 
-```sh
-cd backend && npx --yes vercel@latest deploy --prod --yes
-cd ../frontend && npx --yes vercel@latest deploy --prod --yes
-```
+## What was never configured
 
-These commands target the staging projects, where `--prod` updates the stable staging URLs. They do not create a public release project. Verify `/health/ready`, a fresh provider search, and the browser's browse and search views after a deployment. The projects are currently deployed through the CLI; Git based automatic deployment is not connected yet.
-
-The following services still need launch configuration: Clerk production keys, a report issue credential, Resend sender domain and API key, and GitHub Actions secrets for the two-week refresh and missing-title reconciliation. Native imports over Vercel's request size limit also need a direct upload path.
+- Report-notification email and the GitHub credential for report issues.
+- The secrets for the scheduled catalog-refresh and reconciliation workflows. Without them the workflow scripts print "not configured; skipping" and exit successfully, so their runs showed success without doing any work.
+- Native imports above the host's request-size limit needed a direct upload path that was not built.
